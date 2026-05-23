@@ -1,0 +1,98 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ecommerce-backend
+
+  profiles:
+    active: dev # Default to dev (in-memory H2 database)
+
+---
+
+# =========================================================================
+# DEV PROFILE: Runs in-memory H2 database (Zero setup, starts instantly!)
+# =========================================================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:h2:mem:ecommerce_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  cache:
+    type: simple
+
+---
+
+# =========================================================================
+# MYSQL PROFILE: Runs local or Dockerized MySQL Database
+# =========================================================================
+spring:
+  config:
+    activate:
+      on-profile: mysql
+
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:ecommerce_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  cache:
+    type: simple
+
+---
+
+# =========================================================================
+# Custom & OpenAPI global configurations
+# =========================================================================
+app:
+  # JWT Config (256-bit symmetric key encoded in Hex)
+  jwtSecret: 73757065727365637265747375706572736563727365637273656372736563726574
+  jwtExpirationMs: 86400000 # 24 hours
+  
+  # Payment Sandbox Credentials
+  stripe:
+    apiKey: sk_test_mock_stripe_api_key_for_sandbox_integration_purposes_only
+    webhookSecret: whsec_mock_stripe_webhook_secret_key_verification
+  razorpay:
+    keyId: rzp_test_mock_key_id_for_sandbox
+    keySecret: mock_razorpay_secret_key_verification
+
+# OpenAPI (Swagger 3) Configurations
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    doc-expansion: none
